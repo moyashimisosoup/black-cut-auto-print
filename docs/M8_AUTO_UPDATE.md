@@ -55,3 +55,5 @@ appcastのインストーラー引数はWinSparkle公式記載のInno Setup向�
 - [実行ログ](https://github.com/moyashimisosoup/black-cut-auto-print/actions/runs/47924735681/job/146997298831) に両PASSが出た。正常な拒否コードの伝播でCI全体はfailureだったため32e55f0で修正。修正後CIは別途照合。実機A→Bは未確認。
 - HighestManagedBuildをHKCUに保持し、古い正規署名インストーラーへの巻き戻しを拒否する。アンインストール後も保持。復旧は同版以上の検証済み版を使う。旧版への回復は本人の明示判断のみ。
 - [本人管理Windows 最終受入](M8_OWNER_ACCEPTANCE.md) が最新手順。過去の「管理版コンパイル・署名未実施」は当時の記録であり、今回のCI試験と区別する。
+
+- 追確認：32e55f0 のCI 3本成功。M5 47925269812の管理版実試験 job 146999260720もsuccess。正式配信・実機A→B・Canon検収は引き続きHOLD。
