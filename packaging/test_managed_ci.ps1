@@ -27,7 +27,7 @@ try {
     elseif ($tools.Count -eq 1) { $tool = $tools[0].FullName }
     else { throw 'Cannot identify official signing tool' }
     $licenses = @(Get-ChildItem -LiteralPath $archive -Recurse -File |
-        Where-Object { $_.Name -match '^LICENSE(\.txt|\.md)?$' } |
+        Where-Object { $_.Name -eq 'COPYING' } |
         Sort-Object { $_.FullName.Length })
     if ($licenses.Count -lt 1) { throw 'Official license not found' }
     $license = $licenses[0].FullName
