@@ -1,6 +1,6 @@
 # APP-033 / M8 自動更新（WinSparkle）
 
-2026-11-27 JST。作業ブランチ feature/app033-m8-winsparkle-20261127。
+2026-11-27 初版、2026-12-08 JST 追記。作業ブランチ feature/app033-m8-winsparkle-20261127。
 現段階は統合コード・署名運用準備。実際の署名付き更新配信は未開始。
 
 ## OSSの比較と採用
@@ -33,7 +33,7 @@
 ## 実装ファイルと配信準備
 
 - app/desktop_updater.py: WinSparkle 0.9.4 の公式APIへのctypes接続、初回鍵なしでは停止、状態排他。
-- app/update_identity.py: 公開鍵（初期空）、ビルド番号70301、固定HTTPS feed。
+- app/update_identity.py: 公開鍵（初期空）、ビルド番号70402、固定HTTPS feed。
 - app/m4_operator_ui.py: 保存可能な自動確認・自動適用、本人同意、印刷操作排他。Windowsの単一起動mutexを追加。
 - packaging/build_managed.ps1: 公式x64 DLLと照合済みSHA256、公式ライセンス、公開鍵、Inno Setupコンパイラのパスを受け取り、管理版EXE/インストーラーをビルド。秘密鍵は不要。ローカル作業コピーにのみ公開鍵を注入し、Repoの初期空鍵を保持。
 - packaging/managed.iss: ユーザー権限の固定インストール先。アプリ終了を最大60秒待ち、強制終了しない。終了後、新版を起動。
@@ -49,3 +49,9 @@ Inno Setup: https://jrsoftware.org/isinfo.php
 署名鍵の生成と保全、公式DLLの実物確認、Inno Setupでのコンパイル、実際の署名済み更新A→B、公開feedの設定は未実施。CIのポータブル評価版にはDLL・公開鍵を組み込まない。未設定の機構を運用可能と称さない。
 
 appcastのインストーラー引数はWinSparkle公式記載のInno Setup向け /SILENT /SP- を基礎に、実機での終了待ちと再起動を検収して確定する。完全無表示を目指さず進捗とエラーは表示する。
+
+## 2026-12-08 追加検証
+- v0.7.4-rc.2/build 70402。WinSparkle 0.9.4の公式アーカイブSHAを固定し、x64 DLLとCOPYING、COPYING.expatを同梱。新規CI managed-smoke は使い捨て鍵で実ビルド・署名・検証・改ざん拒否・旧版インストーラー拒否を試験。試験管理版や鍵を公開しない。
+- [実行ログ](https://github.com/moyashimisosoup/black-cut-auto-print/actions/runs/47924735681/job/146997298831) に両PASSが出た。正常な拒否コードの伝播でCI全体はfailureだったため32e55f0で修正。修正後CIは別途照合。実機A→Bは未確認。
+- HighestManagedBuildをHKCUに保持し、古い正規署名インストーラーへの巻き戻しを拒否する。アンインストール後も保持。復旧は同版以上の検証済み版を使う。旧版への回復は本人の明示判断のみ。
+- [本人管理Windows 最終受入](M8_OWNER_ACCEPTANCE.md) が最新手順。過去の「管理版コンパイル・署名未実施」は当時の記録であり、今回のCI試験と区別する。
