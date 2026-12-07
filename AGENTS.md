@@ -15,7 +15,11 @@
 - 1スキャンにつき印刷ジョブ送信は最大1回。スプーラー送信成功と印刷完了は区別する。
 - 元原稿を上書きせず、結果・原因・処理状態を再確認できるようにする。
 
-## 現段階（v0.7.2-rc.1 直接許可・受信原稿整理RC / 実機検収待ち）
+## 現段階（v0.7.4-rc.2 / build 70402 / M8 実機検収待ち）
+
+- 最新の開発正本は [Draft PR #11](https://github.com/moyashimisosoup/black-cut-auto-print/pull/11) / feature/app033-m8-winsparkle-20261127（base #10）。最終受入は [M8_OWNER_ACCEPTANCE](docs/M8_OWNER_ACCEPTANCE.md)。正式配信・main統合は実機合格と別途承認までHOLD。
+- 旧版への巻き戻しを管理版インストーラーの埋込build番号とHKCUのHighestManagedBuildで拒否。実機・本人管理署名鍵・稼働中feedはCIと別に確認。
+- 公式ZIPのハッシュ照合、管理版生成、公式EdDSA署名、改ざん・旧版拒否をWindows CIで実地試験。試験鍵と試験用管理版は公開しない。
 
 - M1はmain、M2〜M6はDraft PR #1〜#7。統合候補は[Draft PR #8](https://github.com/moyashimisosoup/black-cut-auto-print/pull/8)（base：main）、許可ボタンの操作順改善は[Draft PR #9](https://github.com/moyashimisosoup/black-cut-auto-print/pull/9)（base：#8のブランチ）。**mainへのマージはまだ行わない**。
 - [M7実機検収手順](docs/M7_AUTO_PRINT_ACCEPTANCE.md)と[ROADMAP](docs/ROADMAP.md)の最新状態を最初に確認する。
