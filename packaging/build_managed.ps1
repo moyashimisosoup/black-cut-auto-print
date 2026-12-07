@@ -13,6 +13,8 @@ if ($PublicKey -notmatch '^[A-Za-z0-9+/]{43}=$') { throw 'Invalid public key enc
 $dll = (Resolve-Path -LiteralPath $WinSparkleDll).Path
 $license = (Resolve-Path -LiteralPath $WinSparkleLicense).Path
 $compiler = (Resolve-Path -LiteralPath $Iscc).Path
+if ((Split-Path $license -Leaf) -ne 'COPYING') { throw 'Use official archive COPYING' }
+$expatLicense = (Resolve-Path -LiteralPath (Join-Path (Split-Path $license -Parent) 'COPYING.expat')).Path
 if ((Split-Path $dll -Leaf) -ne 'WinSparkle.dll') { throw 'Expected official x64 WinSparkle.dll' }
 if ($DllSha256 -notmatch '^[a-fA-F0-9]{64}$' -or
     (Get-FileHash -LiteralPath $dll -Algorithm SHA256).Hash -ne $DllSha256) {
@@ -44,6 +46,9 @@ if ($StagingFeedUrl) { $out = Join-Path $root 'dist\managed-staging' }
 $stage = Join-Path ([System.IO.Path]::GetTempPath()) ('APP033-build-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $stage,$out -Force | Out-Null
 try {
+  $combinedLicense = Join-Path $stage 'WinSparkle-LICENSE.txt'
+  @('WinSparkle', (Get-Content -LiteralPath $license -Raw), 'Expat', (Get-Content -LiteralPath $expatLicense -Raw)) |
+    Set-Content -LiteralPath $combinedLicense -Encoding utf8
   Copy-Item (Join-Path $root 'app') (Join-Path $stage 'app') -Recurse
   $identity = Join-Path $stage 'app\update_identity.py'
   $source = Get-Content -LiteralPath $identity -Raw
@@ -61,7 +66,7 @@ try {
   if ($LASTEXITCODE -ne 0 -or $build -notmatch '^[1-9][0-9]{0,8}$') { throw 'Bad build number' }
   python -m PyInstaller --noconfirm --clean --onefile --windowed --name BlackCutPrint --paths (Join-Path $stage 'app') --hidden-import pystray._win32 --add-binary "$dll;." --distpath $out --workpath (Join-Path $stage 'work') --specpath $stage (Join-Path $stage 'app\m4_operator_ui.py')
   if ($LASTEXITCODE -ne 0) { throw 'Managed EXE build failed' }
-  & $compiler "/DBuildVersion=$version" "/DBuildNumber=$build" "/DBuildExe=$out\BlackCutPrint.exe" "/DLicenseFile=$license" "/O$out" (Join-Path $PSScriptRoot 'managed.iss')
+  & $compiler "/DBuildVersion=$version" "/DBuildNumber=$build" "/DBuildExe=$out\BlackCutPrint.exe" "/DLicenseFile=$combinedLicense" "/O$out" (Join-Path $PSScriptRoot 'managed.iss')
   if ($LASTEXITCODE -ne 0) { throw 'Installer build failed' }
   Get-FileHash -LiteralPath (Join-Path $out "BlackCutPrint-Setup-$version.exe") -Algorithm SHA256
 } finally {
