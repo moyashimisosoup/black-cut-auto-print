@@ -57,9 +57,11 @@ try {
   $source | Set-Content -LiteralPath $identity -Encoding utf8
   $version = python -c "import sys; sys.path.insert(0,sys.argv[1]); from version_info import APP_VERSION; print(APP_VERSION)" (Join-Path $stage 'app')
   if ($LASTEXITCODE -ne 0 -or $version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?$') { throw 'Bad version' }
+  $build = python -c "import sys; sys.path.insert(0,sys.argv[1]); from update_identity import BUILD_NUMBER; print(BUILD_NUMBER)" (Join-Path $stage 'app')
+  if ($LASTEXITCODE -ne 0 -or $build -notmatch '^[1-9][0-9]{0,8}$') { throw 'Bad build number' }
   python -m PyInstaller --noconfirm --clean --onefile --windowed --name BlackCutPrint --paths (Join-Path $stage 'app') --hidden-import pystray._win32 --add-binary "$dll;." --distpath $out --workpath (Join-Path $stage 'work') --specpath $stage (Join-Path $stage 'app\m4_operator_ui.py')
   if ($LASTEXITCODE -ne 0) { throw 'Managed EXE build failed' }
-  & $compiler "/DBuildVersion=$version" "/DBuildExe=$out\BlackCutPrint.exe" "/DLicenseFile=$license" "/O$out" (Join-Path $PSScriptRoot 'managed.iss')
+  & $compiler "/DBuildVersion=$version" "/DBuildNumber=$build" "/DBuildExe=$out\BlackCutPrint.exe" "/DLicenseFile=$license" "/O$out" (Join-Path $PSScriptRoot 'managed.iss')
   if ($LASTEXITCODE -ne 0) { throw 'Installer build failed' }
   Get-FileHash -LiteralPath (Join-Path $out "BlackCutPrint-Setup-$version.exe") -Algorithm SHA256
 } finally {
