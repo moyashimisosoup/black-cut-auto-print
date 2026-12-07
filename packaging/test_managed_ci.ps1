@@ -74,3 +74,7 @@ try {
     Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath (Join-Path $root 'dist\managed-staging') -Recurse -Force -ErrorAction SilentlyContinue
 }
+
+# A native verifier failure was EXPECTED and asserted above. Do not propagate
+# its stale LASTEXITCODE to the Actions PowerShell wrapper after a passed test.
+exit 0
