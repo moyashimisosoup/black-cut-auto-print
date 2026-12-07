@@ -20,14 +20,7 @@ try {
   Write-Output ('Verified official WinSparkle archive SHA256: ' + $actual)
   # The actual archive layout is discovered, not assumed.
   Get-ChildItem -LiteralPath $dest -Recurse -File |
-    Where-Object { $_.Name -in @('WinSparkle.dll', 'winsparkle-tool.exe') -or $_.Name -match '^(LICENSE|COPYING)(\..*)? } |
-    ForEach-Object {
-      [PSCustomObject]@{ File = $_.FullName; SHA256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }
-    }
-} finally {
-  if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Force }
-}
- } |
+    Where-Object { $_.Name -in @('WinSparkle.dll', 'winsparkle-tool.exe') -or $_.Name -match '^(LICENSE|COPYING)(\..*)?$' } |
     ForEach-Object {
       [PSCustomObject]@{ File = $_.FullName; SHA256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }
     }
