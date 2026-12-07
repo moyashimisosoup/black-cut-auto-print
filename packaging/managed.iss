@@ -1,6 +1,9 @@
 #ifndef BuildVersion
   #error BuildVersion must be supplied
 #endif
+#ifndef BuildNumber
+  #error BuildNumber must be supplied
+#endif
 #ifndef BuildExe
   #error BuildExe must be supplied
 #endif
@@ -29,6 +32,11 @@ UninstallDisplayIcon={app}\BlackCutPrint.exe
 Source: "{#BuildExe}"; DestDir: "{app}"; DestName: "BlackCutPrint.exe"; Flags: ignoreversion
 Source: "{#LicenseFile}"; DestDir: "{app}"; DestName: "WinSparkle-LICENSE.txt"; Flags: ignoreversion
 
+[Registry]
+; Persist the highest installed managed build across uninstall. Local owner
+; recovery must be deliberate; this value is not a defence against local admin.
+Root: HKCU; Subkey: "Software\APP-033\BlackCutPrint"; ValueType: dword; ValueName: "HighestManagedBuild"; ValueData: "{#BuildNumber}"
+
 [Icons]
 Name: "{userprograms}\BlackCutPrint"; Filename: "{app}\BlackCutPrint.exe"
 
@@ -37,8 +45,21 @@ Filename: "{app}\BlackCutPrint.exe"; Flags: nowait
 
 [Code]
 function InitializeSetup(): Boolean;
-var I: Integer;
+var
+  I: Integer;
+  InstalledBuild: Cardinal;
 begin
+  Result := False;
+  if RegValueExists(HKCU, 'Software\APP-033\BlackCutPrint', 'HighestManagedBuild') then
+  begin
+    if not RegQueryDWordValue(HKCU, 'Software\APP-033\BlackCutPrint', 'HighestManagedBuild', InstalledBuild) then
+      exit;
+    if InstalledBuild > {#BuildNumber} then
+    begin
+      Log('APP033: blocked older managed build');
+      exit;
+    end;
+  end;
   { Wait for WinSparkle's shutdown callback. Never forcibly terminate printing. }
   for I := 1 to 120 do
   begin
