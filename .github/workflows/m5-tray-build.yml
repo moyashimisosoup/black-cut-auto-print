@@ -85,7 +85,7 @@ jobs:
           name: APP033-${{ steps.package.outputs.version }}-Portable-Windows
           path: dist/update_package/
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 30
 
   managed-smoke:
     needs: linux-synthetic
